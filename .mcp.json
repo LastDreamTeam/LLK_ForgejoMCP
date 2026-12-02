@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "forgejo-mcp": {
+      "type": "stdio",
+      "command": "uv",
+      "args": [
+        "run",
+        "--locked",
+        "--no-dev",
+        "--no-editable",
+        "--no-python-downloads",
+        "--no-env-file",
+        "forgejo-mcp",
+        "serve"
+      ],
+      "cwd": ".",
+      "startup_timeout_sec": 120
+    }
+  }
+}
