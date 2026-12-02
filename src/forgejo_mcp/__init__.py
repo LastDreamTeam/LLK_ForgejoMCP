@@ -1,0 +1,1 @@
+"""Local Forgejo MCP connector."""

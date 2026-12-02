@@ -1,0 +1,35 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "llk-forgejo-mcp"
+version = "0.1.0"
+description = "A local, multi-account Forgejo MCP connector"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "filelock>=3.16,<4",
+  "httpx>=0.28,<1",
+  "keyring>=25.6,<26",
+  "mcp>=1.22,<2",
+  "platformdirs>=4.3,<5",
+  "pywin32-ctypes>=0.2.3,<0.3; sys_platform == 'win32'",
+  "ruamel.yaml>=0.18.6,<0.20",
+]
+
+[project.scripts]
+forgejo-mcp = "forgejo_mcp.cli:main"
+
+[project.urls]
+Repository = "https://github.com/LastDreamTeam/LLK_ForgejoMCP"
+
+[dependency-groups]
+dev = ["pytest>=8.3,<10", "pytest-asyncio>=0.25,<2", "ruff>=0.11,<1"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/forgejo_mcp"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_default_fixture_loop_scope = "function"
