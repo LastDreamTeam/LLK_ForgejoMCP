@@ -1,0 +1,25 @@
+{
+  "name": "forgejo-mcp",
+  "version": "0.1.0",
+  "description": "通过本机连接访问已授权的 Forgejo 仓库、Issue 和 Pull Request。",
+  "author": {
+    "name": "LastDreamTeam"
+  },
+  "homepage": "https://github.com/LastDreamTeam/LLK_ForgejoMCP",
+  "repository": "https://github.com/LastDreamTeam/LLK_ForgejoMCP",
+  "skills": "./skills",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Forgejo MCP",
+    "shortDescription": "访问已授权的 Forgejo 仓库、Issue 和 Pull Request",
+    "longDescription": "使用本机 Forgejo 账号连接读取仓库、Issue 和 Pull Request，并执行账号获准的创建和评论操作。",
+    "developerName": "LastDreamTeam",
+    "category": "Developer Tools",
+    "logo": "./assets/forgejo-mcp.png",
+    "composerIcon": "./assets/forgejo-mcp.png",
+    "defaultPrompt": [
+      "查看当前 Forgejo 连接",
+      "列出当前 Forgejo 账号可访问的仓库"
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "lastdreamteam-forgejo",
+  "interface": {
+    "displayName": "LastDreamTeam Forgejo"
+  },
+  "plugins": [
+    {
+      "name": "forgejo-mcp",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

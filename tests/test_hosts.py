@@ -134,3 +134,62 @@ def test_json_conflict_or_parse_error_never_rewrites(fake_home, original):
     with pytest.raises(hosts.HostError):
         hosts.install("cursor", "/example/forgejo-mcp")
     assert path.read_text(encoding="utf-8") == original
+
+
+def test_native_plugin_retires_only_generated_codex_entry(fake_home, monkeypatch):
+    """OpenAI: Register the release as a plugin and remove only its legacy stdio row."""
+    path = fake_home / ".codex/config.toml"
+    path.parent.mkdir()
+    original = '# keep me\n[mcp_servers.other]\ncommand = "other"\nargs = []\n'
+    command = "/installed/forgejo-mcp"
+    path.write_text(original + hosts._snippet("codex", command), encoding="utf-8")
+
+    invocations = []
+
+    def run(arguments, **kwargs):
+        """OpenAI: Record native Codex commands without accessing the release or real config."""
+        invocations.append(arguments)
+        return hosts.subprocess.CompletedProcess(arguments, 0)
+
+    monkeypatch.setattr(hosts.shutil, "which", lambda program: program)
+    monkeypatch.setattr(hosts, "version", lambda _package: "1.2.3")
+    monkeypatch.setattr(hosts, "_launcher", lambda _explicit: command)
+    monkeypatch.setattr(hosts.subprocess, "run", run)
+    hosts._install_codex_plugin()
+    assert invocations == [
+        [
+            "codex",
+            "plugin",
+            "marketplace",
+            "add",
+            hosts.CODEX_REPOSITORY,
+            "--ref",
+            "v1.2.3",
+        ],
+        ["codex", "plugin", "add", "forgejo-mcp@lastdreamteam-forgejo"],
+    ]
+    assert path.read_text(encoding="utf-8") == original
+    hosts._retire_codex_stdio(command)
+    assert path.read_text(encoding="utf-8") == original
+
+
+def test_native_plugin_preserves_customized_codex_entry(fake_home):
+    """OpenAI: Keep extra user options on an earlier stdio entry."""
+    path = fake_home / ".codex/config.toml"
+    path.parent.mkdir()
+    original = (
+        hosts._snippet("codex", "/installed/forgejo-mcp") + "startup_timeout_sec = 90\n"
+    )
+    path.write_text(original, encoding="utf-8")
+    hosts._retire_codex_stdio("/installed/forgejo-mcp")
+    assert path.read_text(encoding="utf-8") == original
+
+
+def test_native_plugin_preserves_foreign_same_name_launcher(fake_home):
+    """OpenAI: Keep a plain entry with the same basename from another installation."""
+    path = fake_home / ".codex/config.toml"
+    path.parent.mkdir()
+    original = hosts._snippet("codex", "/other/forgejo-mcp")
+    path.write_text(original, encoding="utf-8")
+    hosts._retire_codex_stdio("/installed/forgejo-mcp")
+    assert path.read_text(encoding="utf-8") == original

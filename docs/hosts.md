@@ -4,7 +4,7 @@
 
 | 宿主 | 安装 | 在宿主验证 |
 | --- | --- | --- |
-| Codex App、CLI 或 IDE 扩展 | `forgejo-mcp hosts install codex` | 重开会话。在 MCP 设置或 `/mcp` 中确认 `forgejo-mcp`，再调用 `forgejo_status`。 |
+| Codex App、CLI 或 IDE 扩展 | [添加原生市场并安装 Forgejo MCP](../README.md#codex-原生插件)，或用 `forgejo-mcp hosts install codex` | 重开 Codex，在「自定义 → 插件 → 已安装」确认 **Forgejo MCP**，新会话调用 `forgejo_status`。 |
 | Antigravity App、IDE 或 CLI | `forgejo-mcp hosts install antigravity` | App 在 Customizations → Installed 查看，IDE 在 Manage MCP Servers 刷新，CLI 用 `/mcp`。看到工具后调用 `forgejo_status`。 |
 | Cursor 本地桌面或本地 Agent CLI | `forgejo-mcp hosts install cursor` | 在 Customize → MCP 刷新，或在本地 CLI 用 `/mcp list`。启用后调用 `forgejo_status`。 |
 | Hermes Agent | `forgejo-mcp hosts install hermes` | 运行 `hermes mcp test forgejo-mcp` 核对工具发现。启动新会话后调用 `forgejo_status`。 |
@@ -16,7 +16,7 @@
 
 自动安装未成功时，运行 `forgejo-mcp hosts show <宿主>` 生成对应片段。把其中的连接器项加入已有配置，保留同级的其他项。若该名称已有一个不同的安装，先检查现有项再更新。默认路径均为宿主的用户级配置。
 
-- **Codex** 把 `[mcp_servers.forgejo-mcp]` 表加入 `$CODEX_HOME/config.toml` 或默认的 `~/.codex/config.toml`。桌面也可以在 MCP 设置里添加本地 stdio 服务器。命令用片段中的绝对路径，参数用 `serve`。 [Codex MCP 文档](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)
+- **Codex** 可用 `forgejo-mcp hosts install codex --stdio` 单独注册 MCP 服务。手工注册时，将 `[mcp_servers.forgejo-mcp]` 表加入 `$CODEX_HOME/config.toml` 或默认的 `~/.codex/config.toml`，也可在桌面 MCP 设置中添加本地 stdio 服务器。该模式的入口在 MCP 设置，插件安装请使用上表的原生市场命令。 [Codex 插件文档](https://developers.openai.com/plugins/build/plugins#how-local-marketplaces-work)
 - **Antigravity** 把 `forgejo-mcp` 条目加入 `~/.gemini/config/mcp_config.json` 的 `mcpServers`。可由 IDE 的 Manage MCP Servers → View raw config 打开文件。 [Antigravity MCP 文档](https://antigravity.google/docs/mcp)
 - **Cursor** 把 `forgejo-mcp` 条目加入 `~/.cursor/mcp.json` 的 `mcpServers`。 [Cursor MCP 文档](https://cursor.com/docs/mcp)
 - **Hermes** 把 `forgejo-mcp` 条目加入 `$HERMES_HOME/config.yaml` 或默认的 `~/.hermes/config.yaml` 中的 `mcp_servers`。如果启动 Hermes 时用了指定 profile，先确认该 profile 的 Hermes home。 [Hermes MCP 文档](https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp)
@@ -28,7 +28,7 @@
 
 | 宿主版本 | 实测结果 |
 | --- | --- |
-| Codex CLI 0.147.0 | 重复安装无变化。原生 App Server 发现 14 个工具，并直接调用 `forgejo_status` 成功。 |
+| Codex CLI 0.147.0 | 原生市场和插件安装通过。App Server 从插件缓存加载 14 个标记为 Forgejo MCP 插件的工具，调用 `forgejo_status` 成功。 |
 | Antigravity CLI 1.5.12 | 重复安装无变化。原生 `agy mcp list` 读取配置并列为 enabled。交互 MCP 视图仅在 TUI 提供，隔离的 ACP 会话要求宿主先登录 Google。实际工具发现与调用待验。 |
 | Cursor 桌面 3.25.6 | 重复安装无变化，用户级配置形状及同级项保留已验。本机 Cursor CLI 是桌面启动入口，桌面工具发现与调用待验。 |
 | Hermes Agent 60f8163 | 重复安装无变化。通过现有 Hermes 运行时执行原生 `mcp test` 实现，stdio 连接成功并发现 14 个工具。会话内调用待验。 |

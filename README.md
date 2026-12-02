@@ -1,18 +1,32 @@
 # Forgejo MCP
 
-让 Codex、Antigravity、Cursor、Hermes 和 DeepSeek Harness 用同一套工具读取 Forgejo 仓库、Issue 和 PR，也可按账号权限创建 Issue、PR 和评论。把本仓库链接交给 Agent，再告诉它使用的宿主即可开始安装。[Agent 接入步骤](AGENTS.md)
+让 Codex、Antigravity、Cursor、Hermes 和 DeepSeek Harness 用同一套工具读取 Forgejo 仓库、Issue 和 PR，也可按账号权限创建 Issue、PR 和评论。把本仓库链接交给 Agent，它会识别当前宿主并按对应入口安装。[Agent 接入步骤](AGENTS.md)
 
 ## 安装连接器
 
-安装 Python 3.11 或更新版本及 [uv](https://docs.astral.sh/uv/getting-started/installation/)，执行：
+安装 Python 3.11 或更新版本及 [uv](https://docs.astral.sh/uv/getting-started/installation/)。推荐使用已发布版本。[GitHub 发布页](https://github.com/LastDreamTeam/LLK_ForgejoMCP/releases/latest)
+
+### Codex 原生插件
+
+从 Codex CLI 安装插件：
 
 ```sh
-uv tool install "git+https://github.com/LastDreamTeam/LLK_ForgejoMCP.git"
-forgejo-mcp hosts install codex
+codex plugin marketplace add https://github.com/LastDreamTeam/LLK_ForgejoMCP.git --ref v0.1.0
+codex plugin add forgejo-mcp@lastdreamteam-forgejo
+```
+
+重开 Codex，在 **自定义 → 插件 → 已安装** 找到 **Forgejo MCP**。新会话中调用 `forgejo_status` 验收。Codex 启动插件时通过 `uv` 载入发布版，请确保桌面启动环境可以找到 `uv`。首次启动需要安装锁定的 Python 依赖。
+
+如果此前用本项目装过 Codex 独立 MCP 项，运行下述账号工具安装命令后执行 `forgejo-mcp hosts install codex`，可安装同版本插件并迁移旧的默认配置项。自定义过的同名项会保留，可在 Codex 中选择其中一处启用。
+
+### 账号工具与其他宿主
+
+```sh
+uv tool install "git+https://github.com/LastDreamTeam/LLK_ForgejoMCP.git@v0.1.0"
 forgejo-mcp doctor
 ```
 
-将 `codex` 换成 `antigravity`、`cursor`、`hermes` 或 `dsh`。DSH 有多个 profile 时，追加 `--profile <名称>`。如果命令未在 PATH 中，用 `uv tool dir --bin` 找到它的绝对路径。要试用 PR 或固定版本，在安装 URL 末尾追加 `@<分支或提交 SHA>`。
+Codex 插件与账号工具读取同一份本机连接。其他宿主运行 `forgejo-mcp hosts install <宿主>`，将宿主填为 `antigravity`、`cursor`、`hermes` 或 `dsh`。DSH 有多个 profile 时，追加 `--profile <名称>`。如果命令未在 PATH 中，用 `uv tool dir --bin` 找到它的绝对路径。要试用审查中的版本，将安装 URL 的版本替换成分支或提交 SHA。
 
 重载宿主的 MCP 配置，在宿主里调用 `forgejo_status`。本地 `doctor` 检查 stdio 握手和工具发现，宿主调用成功才确认该宿主已接通。[五端的原生配置、重载和验证入口](docs/hosts.md)
 

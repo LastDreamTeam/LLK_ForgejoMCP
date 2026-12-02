@@ -3,6 +3,7 @@
 import argparse
 import asyncio
 import sys
+from importlib.metadata import version
 
 
 def _serve(_args: argparse.Namespace) -> None:
@@ -35,6 +36,9 @@ def main(argv: list[str] | None = None) -> int:
 
     parser = argparse.ArgumentParser(
         prog="forgejo-mcp", description="Connect a local MCP host to Forgejo."
+    )
+    parser.add_argument(
+        "--version", action="version", version=f"%(prog)s {version('llk-forgejo-mcp')}"
     )
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("serve", help="start the stdio MCP server").set_defaults(handler=_serve)
